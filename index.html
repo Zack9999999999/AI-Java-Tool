@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java 工程師的 6 個小工具</title>
+<meta name="description" content="面試刷題、Git 週報、Excel 轉 SQL、例外分析、工時估算、舊專案健檢。點開就能用，資料不會上傳。">
+<style>
+:root{--ink:#1d2430;--mut:#5d6675;--line:#d5dae3;--bg:#f4f5f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.page{max-width:1080px;margin:0 auto;padding:64px 24px 72px}
+h1{font-size:40px;line-height:1.25;font-weight:800;margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 40px;max-width:34em}
+.tools{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);color:inherit;text-decoration:none;border-top:1px solid var(--line);min-height:136px}
+.raw{margin:0;padding:20px 24px;background:var(--c);color:#fff;font:15px/1.7 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;tab-size:10;overflow-wrap:anywhere;display:flex;align-items:center}
+.what{padding:20px 28px;display:flex;flex-direction:column;justify-content:center}
+.what strong{font-size:22px;line-height:1.35;margin-bottom:4px}
+.what span{color:var(--mut)}
+.tool:hover .what{background:#fff}
+.tool:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.tool:focus-visible{outline:3px solid #2456c4;outline-offset:3px;position:relative;z-index:1}
+.foot{color:var(--mut);font-size:15px;margin:28px 0 0;max-width:44em}
+@media(max-width:720px){
+ .page{padding:36px 16px 48px}
+ h1{font-size:30px}
+ .lead{margin-bottom:28px}
+ .tool{grid-template-columns:minmax(0,1fr)}
+ .raw{padding:14px 16px;font-size:14px}
+ .what{padding:14px 16px 24px}
+ .what strong{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main class="page">
+ <h1>Java 工程師的 6 個小工具</h1>
+ <p class="lead">找到跟你手上長得最像的東西，點下去就能用，不必安裝。</p>
+ <ul class="tools">
+  <li><a class="tool" style="--c:#1d4ed8" href="1-Java%20後端面試刷題包.html">
+   <code class="raw">HashMap 的 key 可以放 null 嗎？
+ConcurrentHashMap 呢？</code>
+   <div class="what"><strong>Java 後端面試刷題包</strong><span>九大主題選擇題加問答題，答錯會記住，只練你還不會的。</span></div></a></li>
+  <li><a class="tool" style="--c:#111827" href="2-Git%20紀錄轉週報.html">
+   <code class="raw">a3f9c21 fix: 修正訂單重複扣款
+7be04d8 feat: 新增發票匯出</code>
+   <div class="what"><strong>Git 紀錄轉週報</strong><span>貼上 git log，自動分類成主管看得懂的週報。</span></div></a></li>
+  <li><a class="tool" style="--c:#1e40af" href="3-Excel%20轉%20SQL.html">
+   <code class="raw">id	name	city
+1001	王小明	台北市</code>
+   <div class="what"><strong>Excel 轉 SQL</strong><span>從 Excel 複製貼上，就變成 INSERT、UPDATE 或建表語法。</span></div></a></li>
+  <li><a class="tool" style="--c:#991b1b" href="4-Java%20例外紀錄分析器.html">
+   <code class="raw">java.lang.NullPointerException
+  at OrderService.pay(OrderService.java:88)</code>
+   <div class="what"><strong>Java 例外紀錄分析器</strong><span>幾萬行 log 丟進來，合併同一種例外，告訴你先修哪一個。</span></div></a></li>
+  <li><a class="tool" style="--c:#5b21b6" href="5-專案工時估算器.html">
+   <code class="raw">主管：「這個什麼時候可以好？」</code>
+   <div class="what"><strong>專案工時估算器</strong><span>用三點估算算出有把握的完成日，也能跟主管解釋為什麼。</span></div></a></li>
+  <li><a class="tool" style="--c:#0c4a6e" href="6-老舊%20Java%20專案健檢.html">
+   <code class="raw">&lt;artifactId&gt;log4j&lt;/artifactId&gt;
+&lt;version&gt;1.2.17&lt;/version&gt;</code>
+   <div class="what"><strong>老舊 Java 專案健檢</strong><span>貼上 pom.xml，看出哪些套件有風險、該從哪裡升級。</span></div></a></li>
+ </ul>
+ <p class="foot">你貼上的內容只存在這台裝置的瀏覽器裡，不會上傳。清除瀏覽器資料或換電腦前，請先在工具裡下載備份。</p>
+</main>
+</body>
+</html>
