@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java 後端面試刷題包</title>
+<style>
+:root{--ink:#1d2430;--mut:#5d6675;--line:#dfe3ea;--bg:#f4f5f8;--card:#fff;--ac:#2456c4;--ac2:color-mix(in srgb,var(--ac) 9%,#fff);--ok:#1b7a4b;--bad:#b3352b;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+[hidden]{display:none!important}
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:18px 22px 0}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:25px;line-height:1.3;margin:0}
+.sub{color:var(--mut);margin:4px 0 14px;max-width:46em}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ac)}
+.tabs button:hover{color:var(--ink)}
+main{padding:20px 22px 60px}
+.grid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+.box h2{font-size:18px;margin:0 0 12px}
+.box h3{font-size:16px;margin:16px 0 8px}
+label.f{display:block;margin-bottom:12px;font-size:15px}
+label.f>span{display:block;font-weight:600;margin-bottom:3px}
+label.f small,.hint{color:var(--mut);font-size:13.5px;display:block;margin-top:3px;line-height:1.5}
+.iu{display:flex;align-items:center;gap:8px}.iu em{font-style:normal;color:var(--mut);white-space:nowrap;font-size:14px}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid #c3cad6;border-radius:7px;background:#fff;color:inherit;min-width:0}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);flex:none}
+input[type=color]{padding:2px;height:38px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 45%,#fff);outline-offset:1px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:7px;padding:8px 15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.s{background:#fff;color:var(--ac)}.btn.d{background:#fff;color:var(--bad);border-color:#dcb6b2}
+.btn.x{padding:4px 9px;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--ac2);border-radius:9px;padding:12px 14px}
+.kpi b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.ok b{color:var(--ok)}.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}
+.tw{overflow-x:auto;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+th{font-size:14px;color:var(--mut);white-space:nowrap;background:#fafbfc}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input,td select{padding:6px 7px;min-width:92px}td input[type=checkbox]{min-width:0}
+td textarea{min-height:38px;min-width:170px;padding:6px 7px}
+tr.hl td{background:#e9f6ee}tr.al td{background:#fdf0ee}tr.wa td{background:#fff7e3}
+.note{border-radius:8px;padding:10px 13px;margin:0 0 10px;background:var(--ac2)}
+.note.warn{background:#fff5dc}.note.bad{background:#fdeceb}.note.ok{background:#e6f5ec}
+pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:13px;font:inherit;margin:0 0 10px;overflow-wrap:anywhere}
+pre.code{font:14px/1.6 ui-monospace,Consolas,Menlo,monospace}
+.lock{text-align:center;padding:36px 18px}.lock ul{display:inline-block;text-align:left;margin:8px 0 16px}
+.trial{position:sticky;bottom:0;background:#1d2430;color:#fff;padding:10px 22px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px}
+.trial .btn{padding:6px 14px}
+.empty{color:var(--mut);padding:14px 0}
+.prog{height:9px;background:#e6e9ef;border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac)}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1d2430;color:#fff;padding:9px 18px;border-radius:8px;z-index:99}
+footer{color:var(--mut);font-size:14px;margin-top:8px}
+.paper{background:#fff;padding:26px;border:1px solid var(--line);border-radius:6px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.top{padding:14px 14px 0}main{padding:14px 14px 60px}h1{font-size:21px}}
+@media print{body{background:#fff}.top .tabs,.bar,.trial,.noprint,footer,.btn{display:none!important}.grid{display:block}.grid>.box:first-child.inp{display:none}.box{border:0;padding:0}.top{border:0}main{padding:0}.paper{border:0;padding:0}}
+code{overflow-wrap:anywhere;background:#f1f3f7;border-radius:4px;padding:1px 4px}
+.box{min-width:0;overflow-wrap:anywhere}td,th{overflow-wrap:normal}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid #c3cad6;border-radius:8px;padding:11px 14px;margin:0 0 9px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac);background:var(--ac2)}
+.opt.ok{background:#e6f5ec;border-color:#1b7a4b}.opt.no{background:#fdeceb;border-color:#b3352b}
+.box>.btn.noprint{margin-top:14px}
+td[data-c]{white-space:nowrap}
+@page{margin:14mm}@media print{body:has(.paper) .top,body:has(.paper) h2:empty{display:none!important}}
+td.w,td.n{white-space:nowrap}
+</style>
+</head>
+<body>
+<script>
+const K={
+ esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+ n:v=>{const x=parseFloat(String(v??'').replace(/,/g,''));return isFinite(x)?x:0},
+ i:v=>Math.round(v+Number.EPSILON*Math.sign(v)),
+ $:v=>isFinite(v)?(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'):'—',
+ num:(v,d=0)=>isFinite(v)?Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—',
+ pct:(v,d=1)=>isFinite(v)?(v*100).toFixed(d)+'%':'—',
+ sum:(a,f)=>a.reduce((t,r)=>t+K.n(typeof f==='function'?f(r):r[f]),0),
+ today:()=>{const d=new Date();return K.ymd(d)},
+ ymd:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+ d:s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null},
+ add:(s,n)=>{const d=K.d(s);if(!d)return'';d.setDate(d.getDate()+n);return K.ymd(d)},
+ diff:(a,b)=>{const x=K.d(a),y=K.d(b);return x&&y?Math.round((y-x)/864e5):NaN},
+ wd:s=>{const d=K.d(s);return d?'日一二三四五六'[d.getDay()]:''},
+ min:t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t||'');return m?+m[1]*60+ +m[2]:NaN},
+ hm:m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0'),
+ shuffle:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=K.rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},
+ rnd:n=>{const u=new Uint32Array(1),L=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=L);return u[0]%n},
+ lines:s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
+ group:(a,f)=>{const m=new Map;for(const r of a){const k=f(r);m.has(k)?m.get(k).push(r):m.set(k,[r])}return m},
+ table:(h,rows,o={})=>'<div class="tw"><table><thead><tr>'+h.map((x,i)=>`<th${(o.num||[]).includes(i)?' class="n"':''}>${K.esc(x)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>`<tr${r.cls?` class="${r.cls}"`:''}>`+(r.c||r).map((x,i)=>`<td${(o.num||[]).includes(i)?' class="n"':typeof x==='string'&&x.length<8?' class="w"':''}>${x&&x.html!==undefined?x.html:K.esc(x)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>',
+ cards:a=>'<div class="cards">'+a.map(([l,v,c])=>`<div class="kpi ${c||''}"><span>${K.esc(l)}</span><b>${K.esc(v)}</b></div>`).join('')+'</div>',
+ note:(t,c='')=>`<div class="note ${c}">${K.esc(t)}</div>`,
+ toast:t=>{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1900)},
+ copy:async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}K.toast('已複製')},
+ save:(name,text,type='text/plain')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
+ csv:(h,rows)=>'\ufeff'+[h,...rows].map(r=>r.map(x=>{let s=String(x??'');if(/^[=+\-@\t]/.test(s)&&isNaN(s.replace(/,/g,'')))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n'),
+ parse:s=>{const out=[];let row=[],c='',q=false;const sep=s.includes('\t')?'\t':',';for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch===sep){row.push(c);c=''}else if(ch==='\n'){row.push(c.replace(/\r$/,''));out.push(row);row=[];c=''}else c+=ch}row.push(c.replace(/\r$/,''));out.push(row);return out.filter(r=>r.some(x=>x.trim()!==''))}
+};
+// 資料同時存兩份（localStorage 與 IndexedDB），開啟時用比較新的那一份。
+// 直接用瀏覽器開檔案時，localStorage 偶爾會丟失最後的修改，所以不能只靠它。
+const Store=key=>{
+ let db=null,busy=false,next=null,warned=false;
+ const open=new Promise((ok,no)=>{const q=indexedDB.open(key,1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=no;q.onblocked=no}).then(d=>db=d).catch(()=>null);
+ const flush=()=>{if(busy||next===null||!db)return;busy=true;const s=next;next=null;const end=()=>{busy=false;flush()};try{const t=db.transaction('s','readwrite');t.objectStore('s').put(s,'d');t.oncomplete=end;t.onerror=t.onabort=end}catch{busy=false}};
+ return{
+  save(o){const s=JSON.stringify(o);let ok=true;try{localStorage.setItem(key,s)}catch{ok=false}next=s;flush();if(!ok&&!db&&!warned){warned=true;K.toast('瀏覽器無法儲存，請記得匯出或下載備份')}},
+  async load(){let a=null,b=null;try{a=JSON.parse(localStorage.getItem(key))}catch{}
+   const wait=new Promise(r=>setTimeout(r,1500));
+   try{const d=await Promise.race([open,wait]);if(d)b=JSON.parse(await Promise.race([new Promise((ok,no)=>{const q=d.transaction('s').objectStore('s').get('d');q.onsuccess=()=>ok(q.result||null);q.onerror=no}),wait])||null)}catch{}
+   const good=o=>o&&typeof o==='object'&&o.v;return good(a)&&good(b)?((b.ts||0)>=(a.ts||0)?b:a):good(b)?b:good(a)?a:null}}};
+async function App(P){
+ const TRIAL=false,BUY="",MAX=P.max||5,KEY='tool-'+P.id+(TRIAL?'-t':'');
+ let S={v:{},l:{},x:{}},cur=0;
+ const store=Store(KEY),old=await store.load();if(old)S=Object.assign(S,old);
+ const save=()=>{S.ts=Date.now();store.save(S)};
+ const dv=f=>typeof f.d==='function'?f.d():f.d;
+ const seed=()=>P.tabs.forEach(t=>{(t.f||[]).forEach(f=>{const g=S.v[t.k||t.t]??={};if(!(f.k in g))g[f.k]=dv(f)??(f.t==='check'?false:'')});if(t.kind==='list'&&!S.l[t.key])S.l[t.key]=(t.demo?t.demo():[]).slice(0,TRIAL?(t.max||MAX):999)});seed();
+ const swap=o=>{for(const k of['v','l','x'])S[k]=o&&o[k]&&typeof o[k]==='object'?o[k]:{};for(const k in S.l)if(!Array.isArray(S.l[k]))delete S.l[k];seed();save();go(0)};
+ S.val=k=>S.v[k]||{};
+ const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d};
+ const field=(f,v,on)=>{const w=document.createElement('label');w.className='f';
+  const id='i'+Math.random().toString(36).slice(2);let c;
+  if(f.t==='sel'){c=document.createElement('select');for(const o of f.o){const [a,b]=Array.isArray(o)?o:[o,o];c.add(new Option(b,a))}c.value=v}
+  else if(f.t==='area'){c=document.createElement('textarea');c.value=v??'';if(f.h2)c.style.minHeight=f.h2+'px'}
+  else{c=document.createElement('input');c.type={num:'number',date:'date',time:'time',check:'checkbox',color:'color'}[f.t]||'text';if(f.t==='num'){c.step='any';c.inputMode='decimal'}if(f.t==='check')c.checked=!!v;else c.value=v??''}
+  if(f.ph)c.placeholder=f.ph;c.id=id;c.dataset.k=f.k;
+  c.addEventListener(f.t==='sel'||f.t==='check'?'change':'input',()=>on(f.t==='check'?c.checked:c.value));
+  const s=document.createElement('span');s.textContent=f.l;
+  if(f.t==='check'){const b=document.createElement('div');b.className='iu';b.append(c,s);w.append(b)}
+  else{w.append(s);if(f.u){const b=document.createElement('div');b.className='iu';const e=document.createElement('em');e.textContent=f.u;b.append(c,e);w.append(b)}else w.append(c)}
+  if(f.h){const m=document.createElement('small');m.textContent=f.h;w.append(m)}return w};
+ const show=(box,r)=>{let h='';if(!r)r={};
+  (r.notes||[]).forEach(n=>h+=Array.isArray(n)?K.note(n[0],n[1]):K.note(n));
+  if(r.cards)h+=K.cards(r.cards);if(r.html)h+=r.html;
+  (r.tables||[]).forEach(t=>h+=(t.title?`<h3>${K.esc(t.title)}</h3>`:'')+K.table(t.h,t.r,t));
+  box.innerHTML=h;
+  (r.texts||[]).forEach(t=>{const d=el(`<h3>${K.esc(t.title||'可複製文字')}</h3><pre class="out ${t.code?'code':''}"></pre>`);d.querySelector('pre').textContent=t.text;const b=document.createElement('button');b.className='btn s x';b.textContent='複製';b.onclick=()=>K.copy(t.text);d.append(b);
+   if(t.file&&!TRIAL){const b2=document.createElement('button');b2.className='btn s x';b2.style.marginLeft='8px';b2.textContent='下載檔案';b2.onclick=()=>K.save(t.file,t.text);d.append(b2)}box.append(d)});
+  if(r.after)r.after(box);};
+ const V={
+  calc(t,m){const g=S.v[t.k||t.t],a=el('');a.className='box inp';const h=document.createElement('h2');h.textContent=t.ft||'填入資料';a.append(h);
+   const b=document.createElement('div');b.className='box';b.innerHTML=`<h2>${K.esc(t.rt||'結果')}</h2><div class="res"></div>`;
+   const run=()=>{save();try{show(b.querySelector('.res'),t.run(g,S))}catch(e){console.error(e);b.querySelector('.res').innerHTML=K.note('資料還不完整，請檢查左邊的欄位。','warn')}};
+   t.f.forEach(f=>a.append(field(f,g[f.k],v=>{g[f.k]=v;run()})));
+   const w=document.createElement('div');w.className='grid';w.append(a,b);m.append(w);
+   if(t.print!==false){const p=document.createElement('button');p.className='btn s noprint';p.textContent='列印或存成 PDF';p.onclick=()=>window.print();b.append(p)}run()},
+  list(t,m){const MAXR=t.max||MAX,L=S.l[t.key],b=document.createElement('div');b.className='box';b.innerHTML=`<h2>${K.esc(t.title||t.t)}</h2>${t.hint?`<p class="hint">${K.esc(t.hint)}</p>`:''}<div class="sum"></div><div class="bar"></div><div class="lst"></div><div class="act"></div>`;m.append(b);
+   const bar=b.querySelector('.bar'),lst=b.querySelector('.lst'),sum=b.querySelector('.sum'),act=b.querySelector('.act');let q='';
+   const btn=(x,c,f)=>{const e=document.createElement('button');e.className='btn '+c;e.textContent=x;e.onclick=f;bar.append(e);return e};
+   const calc=()=>{save();try{show(sum,t.sum?t.sum(L,S):null)}catch(e){console.error(e)}
+    lst.querySelectorAll('[data-c]').forEach(td=>{const [ri,ck]=td.dataset.c.split('|');const c=t.cols.find(c=>c.k===ck);td.textContent=fmt(c,c.f(L[ri],L,S))});
+    lst.querySelectorAll('tr[data-i]').forEach(tr=>tr.className=t.cls?t.cls(L[tr.dataset.i],S)||'':'')};
+   const fmt=(c,v)=>c.fmt==='$'?K.$(v):c.fmt==='%'?K.pct(v):typeof v==='number'?K.num(v,c.dp||0):v??'';
+   const blank=()=>{const r={};t.cols.forEach(c=>{if(c.t!=='calc')r[c.k]=dv(c)??(c.t==='check'?false:'')});return r};
+   const addRow=r=>{if(TRIAL&&L.length>=MAXR){K.toast(`試用版最多 ${MAXR} 筆`);return false}L.push(r);return true};
+   btn(t.add||'新增一筆','',()=>{if(addRow(blank())){draw();lst.querySelector('tr:last-child input,tr:last-child select')?.focus()}});
+   if(!TRIAL){btn('匯出 Excel 用 CSV','s',()=>K.save(P.name+'-'+t.t+'.csv',K.csv(t.cols.map(c=>c.l),L.map(r=>t.cols.map(c=>c.t==='calc'?(v=>typeof v==='number'?Math.round(v*100)/100:v)(c.f(r,L,S)):c.t==='check'?(r[c.k]?'是':'否'):c.t==='sel'?(o=>Array.isArray(o)?o[1]:r[c.k])(c.o.find(o=>Array.isArray(o)&&o[0]===r[c.k])):r[c.k]))),'text/csv'));
+    btn('從 Excel 貼上','s',()=>{const s=prompt('在 Excel 選取資料複製後貼到這裡。欄位順序：'+t.cols.filter(c=>c.t!=='calc').map(c=>c.l).join('、'));if(!s)return;const cs=t.cols.filter(c=>c.t!=='calc');K.parse(s).forEach(r=>{const o=blank();cs.forEach((c,i)=>{if(r[i]!==undefined)o[c.k]=c.t==='check'?/^(是|1|true|v|✓|y)/i.test(r[i].trim()):c.t==='date'?r[i].trim().replace(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2}).*/,(m,y,a,b)=>y+'-'+a.padStart(2,'0')+'-'+b.padStart(2,'0')):r[i].trim()});L.push(o)});draw()})}
+   btn('清空','d',()=>{if(confirm('確定清空這一頁的全部資料？')){L.length=0;draw()}});
+   if(t.search!==false){const i=document.createElement('input');i.placeholder='搜尋';i.setAttribute('aria-label','搜尋');i.style.width='150px';i.oninput=()=>{q=i.value.trim();draw()};bar.append(i)}
+   const draw=()=>{if(!L.length){lst.innerHTML='<p class="empty">還沒有資料，按「新增一筆」開始。</p>';calc();return}
+    lst.innerHTML='<div class="tw"><table><thead><tr>'+t.cols.map(c=>`<th${c.t==='calc'&&c.fmt?' class="n"':''}>${K.esc(c.l)}</th>`).join('')+'<th></th></tr></thead><tbody></tbody></table></div>';const tb=lst.querySelector('tbody');
+    L.forEach((r,i)=>{if(q&&!t.cols.some(c=>String(r[c.k]??'').includes(q)))return;const tr=document.createElement('tr');tr.dataset.i=i;
+     t.cols.forEach(c=>{const td=document.createElement('td');if(c.t==='calc'){td.dataset.c=i+'|'+c.k;if(c.fmt)td.className='n'}else{const w=field({...c,l:'',h:''},r[c.k],v=>{r[c.k]=v;calc()}).querySelector('input,select,textarea');w.setAttribute('aria-label',c.l);if(c.w)w.style.minWidth=c.w+'px';td.append(w)}tr.append(td)});
+     const td=document.createElement('td');td.style.whiteSpace='nowrap';(t.row||[]).forEach(a=>{const e=document.createElement('button');e.className='btn s x';e.style.marginRight='5px';e.textContent=a.l;e.onclick=()=>{const x=a.f(r,L,S);if(typeof x==='string')K.copy(x);else draw()};td.append(e)});
+     const x=document.createElement('button');x.className='btn d x';x.textContent='刪除';x.onclick=()=>{L.splice(i,1);draw()};td.append(x);tr.append(td);tb.append(tr)});calc()};
+   if(t.act)t.act.forEach(a=>{const e=document.createElement('button');e.className='btn s';e.style.margin='0 8px 8px 0';e.textContent=a.l;e.onclick=()=>{const x=a.f(L,S);if(typeof x==='string')K.copy(x);else draw()};act.append(e)});
+   draw()},
+  custom(t,m){t.init(m,S,save,{TRIAL,MAX,K,show,field})},
+  lock(t,m){m.append(el(`<div class="box lock"><h2>「${K.esc(t.t)}」是完整版功能</h2><ul>${(t.has||[]).map(x=>`<li>${K.esc(x)}</li>`).join('')}</ul><br>${BUY?`<a class="btn" href="${K.esc(BUY)}" target="_blank" rel="noopener">看完整版</a>`:''}</div>`))}
+ };
+ document.title=P.name;document.documentElement.style.setProperty('--ac',P.color||'#2456c4');
+ document.body.innerHTML=`<div class="top"><div class="wrap"><h1>${K.esc(P.name)}${TRIAL?'（試用版）':''}</h1><p class="sub">${K.esc(P.sub)}</p><div class="tabs" role="tablist"></div></div></div><main><div class="wrap"><div id="m"></div><footer class="noprint"></footer></div></main>`+(TRIAL?`<div class="trial"><span>完整版：${K.esc(P.full)}</span>${BUY?`<a class="btn" href="${K.esc(BUY)}" target="_blank" rel="noopener">看完整版</a>`:''}</div>`:'');
+ const tabs=document.querySelector('.tabs'),m=document.getElementById('m'),all=[...P.tabs,{t:'使用說明',kind:'help'}];
+ const go=i=>{cur=i;[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));m.innerHTML='';const t=all[i];if(t.kind==='help')help();else V[t.kind](t,m)};
+ const help=()=>{m.append(el(`<div class="box"><h2>怎麼用</h2><ol>${P.help.map(x=>`<li>${K.esc(x)}</li>`).join('')}</ol><h3>資料放在哪</h3><p>資料只存在這台裝置的瀏覽器裡，不會上傳。清除瀏覽器資料或換電腦前，請先下載備份。</p>${P.src?`<h3>計算依據</h3><ul>${P.src.map(x=>`<li>${K.esc(x)}</li>`).join('')}</ul>`:''}<div class="bar" style="margin-top:14px"></div></div>`));const b=m.querySelector('.bar');
+  if(!TRIAL){const a=document.createElement('button');a.className='btn';a.textContent='下載備份';a.onclick=()=>K.save(P.name+'-備份-'+K.today()+'.json',JSON.stringify({id:P.id,v:S.v,l:S.l,x:S.x}),'application/json');
+   const c=document.createElement('button');c.className='btn s';c.textContent='還原備份';c.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{const o=JSON.parse(await f.files[0].text());if(o.id!==P.id)throw 0;swap(o);K.toast('已還原備份')}catch{K.toast('這不是這個工具的備份檔')}};f.click()};b.append(a,c)}
+  const r=document.createElement('button');r.className='btn d';r.textContent='全部重設';r.onclick=()=>{if(confirm('確定清除所有資料，回到剛打開的樣子？')){swap(null);K.toast('已重設')}};b.append(r)};
+ all.forEach((t,i)=>{const b=document.createElement('button');b.setAttribute('role','tab');b.textContent=(t.kind==='lock'?'🔒 ':'')+t.t;b.onclick=()=>go(i);tabs.append(b)});go(0);
+ window.__app={P,S,go,all};
+}
+
+const LOCK=(t,has)=>({t,kind:"lock",has});
+(()=>{
+const Q=[];let C='';const c=n=>C=n,q=(t,a,b,x,y,e)=>Q.push({c:C,q:t,o:[a,b,x,y],e});
+c('Java 基礎');
+q('兩個內容相同的字串用 == 比較，結果為什麼不一定是 true？','== 比較的是參考，不是內容','== 會忽略大小寫，所以不準','字串不能用 == 比較，會編譯錯誤','== 只比較字串長度','內容比較要用 equals。字面值會共用字串池，new String() 則一定是新物件。');
+q('覆寫 equals 時，為什麼也要覆寫 hashCode？','相等的物件必須有相同雜湊值，否則 HashMap 會找不到','不覆寫會編譯失敗','equals 內部會呼叫 hashCode','為了讓物件可以序列化','HashMap 先用 hashCode 找桶，再用 equals 比對。雜湊值不同時，相等的鍵會被當成兩筆。');
+q('Integer a = 127, b = 127 時 a == b 是 true，換成 128 卻是 false，原因是？','Integer 預設快取 -128 到 127','128 超過 int 範圍','128 會自動變成 Long','編譯器對奇偶數處理不同','自動裝箱會呼叫 Integer.valueOf，快取範圍內回傳同一個物件。包裝類別比較請用 equals。');
+q('下列哪一個是受檢例外（checked exception）？','IOException','NullPointerException','IllegalArgumentException','ClassCastException','受檢例外必須處理或用 throws 宣告。RuntimeException 的子類別不用。');
+q('try-with-resources 會自動關閉什麼樣的資源？','實作 AutoCloseable 的物件','所有在 try 裡建立的物件','只有檔案類的物件','實作 Serializable 的物件','關閉順序和宣告順序相反。關閉時的例外會被記錄成 suppressed exception。');
+q('介面的 default 方法主要解決什麼問題？','在不破壞既有實作的情況下，替介面加新方法','讓介面可以有建構子','提升執行效能','讓介面可以有實例欄位','Java 8 加入，讓 Collection 可以新增 stream() 而不影響舊的實作類別。');
+q('金額計算為什麼不該用 double？','二進位浮點數無法精確表示 0.1 這類小數','double 的範圍太小','double 不能做加法','double 會四捨五入到整數','請用 BigDecimal，並用字串或 valueOf 建立，不要用 new BigDecimal(0.1)。');
+q('record 和一般類別的差別，下列何者正確？','欄位是 final，並自動產生建構子、equals、hashCode、toString','record 可以繼承其他類別','record 的欄位可以重新指定','record 不能實作介面','record 適合當不可變的資料載體，例如 DTO。它隱含繼承 java.lang.Record，所以不能再繼承別的類別。');
+c('集合與 Stream');
+q('Java 8 以後，HashMap 同一個桶裡的節點太多時會怎麼做？','鏈結串列轉成紅黑樹','直接丟出例外','改用陣列儲存','捨棄最舊的資料','節點達到 8 個且容量至少 64 時會樹化，查詢從 O(n) 變成 O(log n)。');
+q('ArrayList 和 LinkedList，隨機讀取第 n 筆哪個快？','ArrayList，O(1)','LinkedList，O(1)','一樣快','視資料型別而定','ArrayList 底層是陣列。LinkedList 要從頭或尾走訪，而且記憶體不連續，實務上很少比較快。');
+q('走訪 List 時直接呼叫 list.remove() 會發生什麼事？','可能丟出 ConcurrentModificationException','一定會正確刪除','編譯錯誤','List 自動複製一份','改用 Iterator.remove() 或 removeIf()。');
+q('下列哪個 Stream 操作是終端操作？','collect','map','filter','sorted','中間操作是惰性的，要等終端操作才會真正執行。一個 Stream 也只能使用一次。');
+q('需要依鍵排序的 Map，應該選哪一個？','TreeMap','HashMap','LinkedHashMap','IdentityHashMap','TreeMap 依鍵排序，操作是 O(log n)。LinkedHashMap 保留的是插入順序。');
+q('List.of() 建立的清單有什麼特性？','不可修改，也不接受 null','可以新增但不能刪除','執行緒安全且可修改','會自動排序','呼叫 add 會丟出 UnsupportedOperationException。');
+q('map 和 flatMap 的差別是？','flatMap 會把每個元素產生的多個結果攤平成一層','flatMap 速度比較快','map 只能用在 Map 物件','flatMap 會去除重複','例如把「每張訂單的明細清單」攤成「所有明細」。');
+q('要在多執行緒中安全地累加 Map 的計數，下列哪個做法最合適？','ConcurrentHashMap 的 merge','HashMap 加上 volatile','先 containsKey 再 put','TreeMap 的 put','merge 是原子操作。先檢查再寫入，中間會被其他執行緒插隊。');
+c('並行');
+q('volatile 能保證什麼？','可見性與禁止特定重排序','i++ 的原子性','避免死結','提升執行緒優先權','i++ 包含讀、加、寫三步，volatile 無法保證原子性，要用 AtomicInteger 或鎖。');
+q('synchronized 和 ReentrantLock 的差別，何者正確？','ReentrantLock 可以設定等待逾時和公平性','synchronized 必須手動釋放','ReentrantLock 會自動釋放','synchronized 不能重入','ReentrantLock 要在 finally 裡 unlock。synchronized 離開區塊時自動釋放。');
+q('發生死結的必要條件不包括哪一個？','執行緒數量超過 CPU 核心數','互斥','持有並等待','循環等待','四個條件是互斥、持有並等待、不可搶占、循環等待。固定加鎖順序就能打破循環等待。');
+q('為什麼不建議直接用 Executors.newFixedThreadPool？','底層佇列沒有上限，可能耗盡記憶體','它建立的執行緒不能重用','它只能執行一次任務','它不支援 Callable','建議用 ThreadPoolExecutor，明確設定佇列大小與拒絕策略。');
+q('ThreadPoolExecutor 收到新任務，核心執行緒都忙碌時，會先做什麼？','放進佇列','立刻建立到最大執行緒數','直接拒絕','中斷最舊的任務','順序是：核心執行緒、佇列、最大執行緒、拒絕策略。佇列滿了才會增加執行緒。');
+q('ThreadLocal 用在執行緒池時，最需要注意什麼？','用完要 remove，否則資料會殘留給下一個任務','只能存放字串','會自動傳給子執行緒','每次都要重新 new','執行緒會被重複使用，沒清除可能造成資料錯亂或記憶體洩漏。');
+q('CompletableFuture 的 thenApply 和 thenCompose 差在哪？','thenCompose 用來串接另一個非同步操作，避免巢狀','thenApply 一定在新執行緒執行','thenCompose 不能處理例外','兩者完全相同','類似 map 和 flatMap 的關係。');
+q('虛擬執行緒最適合哪一種工作？','大量等待 I/O 的工作','大量 CPU 運算','需要低延遲的即時運算','單執行緒程式','虛擬執行緒在 Java 21 正式推出。等待 I/O 時會讓出底層執行緒，但不會讓 CPU 運算變快。');
+c('JVM');
+q('物件通常先配置在哪個區域？','新生代的 Eden','老年代','Metaspace','程式計數器','多數物件很快就死掉，所以新生代回收頻繁而且快。活得夠久才移到老年代。');
+q('Metaspace 存放的是什麼？','類別的中繼資料','所有字串物件','區域變數','執行緒堆疊','Java 8 起取代永久代，使用原生記憶體。大量動態產生類別時可能會用完。');
+q('正式環境發生 OutOfMemoryError: Java heap space，第一步最該做什麼？','取得 heap dump 並分析誰占用最多','直接把 -Xmx 加倍','重新安裝 JDK','關閉垃圾回收','可事先加上 -XX:+HeapDumpOnOutOfMemoryError，再用 MAT 之類的工具找出占用者。');
+q('G1 收集器的主要設計目標是？','在可預測的停頓時間內回收大型堆積','完全沒有停頓','只使用一個執行緒','只回收新生代','G1 把堆積切成許多區塊，優先回收垃圾最多的。Java 9 起是伺服器模式的預設。');
+q('下列哪一個最可能造成 Java 記憶體洩漏？','靜態 Map 當快取，只放不刪','方法裡建立的區域變數','使用 StringBuilder','使用 enum','只要還有參考指著，垃圾回收就不會清掉。快取要設上限與過期時間。');
+q('CPU 飆高時，怎麼找出是哪段 Java 程式造成的？','找出高 CPU 的執行緒 id，再對照 jstack','重新啟動就好','查看 heap dump','檢查磁碟空間','用 top -H 找執行緒，轉成十六進位後，在 jstack 輸出裡找相同的 nid。');
+q('類別載入的雙親委派機制，主要好處是？','避免核心類別被自訂類別取代','加快編譯速度','減少垃圾回收','支援多國語言','載入請求會先交給上層載入器，找不到才自己載入。');
+q('StackOverflowError 最常見的原因是？','遞迴沒有正確的終止條件','物件太多','執行緒太少','檔案沒有關閉','另一個常見情況是兩個物件互相參照，轉 JSON 時無限循環。');
+c('Spring');
+q('同一個類別內，方法 A 直接呼叫有 @Transactional 的方法 B，為什麼交易沒有生效？','沒有經過代理物件','@Transactional 只能用在介面','B 必須是 static','交易只對查詢有效','Spring 用代理加上交易。自己呼叫自己會繞過代理，可以把 B 移到另一個 Bean。');
+q('@Transactional 預設遇到哪種例外會回滾？','RuntimeException 和 Error','所有例外','只有 SQLException','只有受檢例外','受檢例外要用 rollbackFor 指定。另外，自己 catch 掉例外也不會回滾。');
+q('Spring Bean 預設的作用範圍是？','singleton','prototype','request','session','整個容器只有一個實例，所以 Bean 裡不要存放會改變的使用者狀態。');
+q('為什麼推薦用建構子注入？','相依明確、可設為 final，也方便單元測試','執行速度比較快','可以注入 private 欄位','可以避免所有循環相依','建構子注入還會讓循環相依在啟動時就暴露出來，而不是藏起來。');
+q('Spring Boot 自動組態的核心概念是？','依類別路徑和設定的條件，決定要不要建立 Bean','掃描整個磁碟','從網路下載設定','把所有 Bean 都建立起來','靠 @ConditionalOnClass、@ConditionalOnMissingBean 等條件。你自己定義 Bean 時，預設的就會讓開。');
+q('Filter 和 Interceptor 的差別是？','Filter 屬於 Servlet 容器，Interceptor 屬於 Spring MVC','Filter 只能處理靜態檔案','Interceptor 比 Filter 早執行','兩者完全相同','Filter 比較外層。Interceptor 可以拿到要執行的 Controller 方法資訊。');
+q('要統一處理 Controller 拋出的例外，最常見的做法是？','@RestControllerAdvice 搭配 @ExceptionHandler','每個方法都寫 try-catch','改寫 web.xml','在 main 方法裡捕捉','可以集中定義錯誤格式與 HTTP 狀態碼。');
+q('JPA 的 N+1 查詢問題是指？','查 1 次清單後，又對每筆各查 1 次關聯資料','連線池多開了 1 條','分頁多查 1 頁','交易多提交 1 次','可用 join fetch、EntityGraph 或批次抓取解決。');
+c('資料庫');
+q('複合索引 (a, b, c)，下列哪個條件最無法有效使用它？','WHERE b = 1 AND c = 2','WHERE a = 1','WHERE a = 1 AND b = 2','WHERE a = 1 AND b = 2 AND c = 3','最左前綴原則：缺少最前面的 a，通常就無法用索引快速定位。');
+q('下列哪個寫法容易讓索引失效？','WHERE DATE(created_at) = \'2026-12-01\'','WHERE created_at >= \'2026-12-01\' AND created_at < \'2026-12-02\'','WHERE id = 5','WHERE status IN (1, 2)','在欄位上套用函式，一般索引就用不上。改成範圍條件即可。');
+q('「不可重複讀」是指什麼？','同一交易內，兩次讀同一筆資料，內容不同','讀到其他交易還沒提交的資料','兩次查詢的筆數不同','無法讀取資料','讀到未提交的是髒讀，筆數變多是幻讀。');
+q('MySQL InnoDB 的預設隔離等級是？','REPEATABLE READ','READ UNCOMMITTED','READ COMMITTED','SERIALIZABLE','PostgreSQL、Oracle、SQL Server 的預設則是 READ COMMITTED。');
+q('樂觀鎖通常怎麼實作？','更新時檢查版本號，不一致就失敗重試','SELECT ... FOR UPDATE','鎖住整張表','把隔離等級調到最高','適合衝突少的情況。衝突很多時，悲觀鎖或佇列比較合適。');
+q('LIMIT 1000000, 20 為什麼很慢？','資料庫要先走過前面一百萬筆再丟掉','LIMIT 不支援大數字','網路傳輸了一百萬筆','索引會被刪除','改用「上一頁最後一筆的 id」當條件，直接從那裡往後取。');
+q('要看一句 SQL 有沒有用到索引，應該用什麼？','EXPLAIN','COMMIT','VACUUM','SHOW USERS','重點看存取方式、使用的索引與預估掃描筆數。');
+q('刪除大量舊資料時，比較安全的做法是？','分批刪除，每批小量並提交','一次 DELETE 全部','先關閉交易紀錄','刪除前先停用主鍵','一次刪太多會產生大交易、長時間鎖定和複寫延遲。有做分區的話，可以直接丟棄分區。');
+c('API 與網路');
+q('下列哪個 HTTP 方法依定義不是冪等的？','POST','GET','PUT','DELETE','冪等是指做一次和做多次，伺服器的狀態相同。重試 POST 可能會重複建立資料。');
+q('使用者已登入，但沒有權限，應該回哪個狀態碼？','403','401','404','500','401 是還沒通過身分驗證，403 是知道你是誰但不允許。');
+q('防止重複下單，最可靠的做法是？','前端帶冪等鍵，後端用唯一鍵擋住','只把按鈕設為不可點','要求使用者不要連點','把逾時時間調長','前端防護可以改善體驗，但重試和惡意請求只有後端擋得住。');
+q('CORS 錯誤是誰擋下來的？','瀏覽器','資料庫','作業系統','DNS','所以用 Postman 測得通，網頁卻不行。要由伺服器回傳正確的標頭。');
+q('JWT 的內容（payload）有加密嗎？','沒有，只有簽章，任何人都能解碼看到','有，只有伺服器看得到','有，用使用者密碼加密','視瀏覽器而定','不要把密碼或個資放在 payload。簽章只能防止竄改。');
+q('TCP 三次握手的目的是？','確認雙方都能收發，並同步序號','加密連線','壓縮資料','查詢網域名稱','加密是 TLS 的工作，在 TCP 連線建立之後才進行。');
+q('呼叫外部服務時，最基本一定要設定的是？','連線逾時與讀取逾時','快取時間','回應的語言','使用者代理字串','沒設逾時，對方變慢時你的執行緒會全部卡住，拖垮整個系統。');
+q('防止 SQL 注入的正確做法是？','使用參數化查詢','把單引號刪掉','限制輸入長度','隱藏錯誤訊息','過濾字元很容易漏。欄位名稱、排序方向無法參數化時，要用允許清單。');
+c('系統設計');
+q('大量請求同時查詢一個剛過期的熱門快取，這個現象叫？','快取擊穿','快取雪崩','快取穿透','快取污染','雪崩是大量不同的鍵同時過期。穿透是查詢根本不存在的資料。');
+q('避免快取穿透，下列哪個做法有效？','對不存在的資料也快取短暫的空值','把過期時間設成永久','增加資料庫欄位','關閉快取','也可以用布隆過濾器先擋掉一定不存在的鍵。');
+q('更新資料時，常見的快取策略是？','先更新資料庫，再刪除快取','先更新快取，再更新資料庫','只更新快取','同時鎖住快取與資料庫','刪除比更新安全，可以避免並行時寫入舊值。仍有極短的不一致，要評估能不能接受。');
+q('訊息佇列最主要的好處不包括哪一個？','保證訊息只會處理一次，不用自己處理重複','削峰','解耦','非同步處理','多數佇列只保證至少一次，消費者必須自己做到冪等。');
+q('設計搶購系統防止超賣，下列何者最關鍵？','扣庫存必須是原子操作並檢查剩餘量','使用更大的伺服器','把庫存顯示在前端','用 GET 請求下單','例如 UPDATE ... SET stock = stock - 1 WHERE id = ? AND stock > 0，看影響筆數判斷成敗。');
+q('CAP 定理中，網路分區發生時必須取捨的是？','一致性與可用性','成本與效能','安全與速度','讀取與寫入','付款多半選一致性，按讚數多半選可用性。');
+q('把單體系統拆成微服務，最合理的理由是？','不同部分需要獨立部署與擴展，團隊也夠大','微服務一定比較快','比較容易除錯','可以不用寫測試','拆分會帶來網路延遲、分散式交易與維運成本。小團隊先把單體的模組分清楚。');
+q('熔斷器（circuit breaker）的作用是？','下游持續失敗時暫停呼叫，避免拖垮自己','防止電腦過熱','限制使用者登入次數','自動擴充伺服器','一段時間後會半開，放少量請求試探有沒有恢復。');
+c('工程實務');
+q('單元測試中，mock 最適合用來取代什麼？','外部服務、資料庫等不可控的相依','被測試的類別本身','所有的資料物件','斷言','mock 太多會讓測試只驗證寫法，不驗證行為。');
+q('git revert 和 git reset 的差別是？','revert 會新增一筆反向的提交，reset 會移動分支指標','兩者完全相同','revert 會刪除遠端分支','reset 只能用在新檔案','已經推到共用分支的提交，應該用 revert。');
+q('上線後發現嚴重問題，第一件事應該是？','先恢復服務，例如退版，再找原因','先找出是誰寫的','直接在正式環境改程式','等使用者回報更多','所以上線前就要準備好退版方式，並確認資料庫變更能相容舊版。');
+q('下列哪個最不應該放進 Git？','正式環境的資料庫密碼','README','單元測試','Dockerfile','密鑰要用環境變數或密鑰管理服務。不小心提交後必須更換，光刪檔案沒用，歷史紀錄還在。');
+q('資料庫欄位要改名，又不想停機，比較安全的做法是？','先加新欄位並雙寫，搬完資料後再移除舊欄位','直接 RENAME','半夜偷偷改','先刪除舊欄位','分成幾次上線，每一步都能和前一版程式相容。');
+q('Code review 最重要的目的是？','及早發現設計與邏輯問題，並分享知識','檢查空格和排版','評比員工績效','拖慢上線速度','排版交給格式化工具，人的時間留給設計和邏輯。');
+q('Docker 映像檔要變小，常見做法是？','多階段建置，最後只留下執行所需的內容','把原始碼全部放進去','使用最大的基底映像','每行指令都用 root 執行','編譯工具留在前一階段，最終映像只放 JRE 和 jar。');
+q('收到「系統很慢」的回報，第一步最好是？','先量測，確認慢在哪一段','立刻加記憶體','重寫整個系統','加上快取','看回應時間分布、慢查詢和外部呼叫。沒有量測就優化，常常改錯地方。');
+const O=[
+['請介紹一個你做過最有挑戰的專案','用「情境、任務、行動、結果」回答。\n1. 先用一句話說明系統做什麼、有多少使用者。\n2. 說清楚「你」負責的部分，不要只講「我們」。\n3. 挑一個技術難題，講你比較過哪些方案、為什麼選這個。\n4. 用數字收尾，例如回應時間從 3 秒降到 0.4 秒。'],
+['如何設計一個短網址服務？','1. 先問需求：每天產生多少、讀寫比例、要不要過期和統計。\n2. 產生方式：自增 id 轉 62 進位最單純；雜湊要處理碰撞。\n3. 儲存：短碼當主鍵，讀多寫少，加快取。\n4. 轉址：301 會被瀏覽器快取，要統計點擊就用 302。\n5. 補充：防濫用、熱門連結、id 產生器的單點問題。'],
+['如何排查一支突然變慢的 API？','1. 確認範圍：全部變慢還是特定條件？什麼時候開始？\n2. 對照變更：最近有沒有上線、資料量暴增。\n3. 切段量測：應用程式、資料庫、外部服務各花多少時間。\n4. 查慢查詢與執行計畫、連線池、執行緒池、垃圾回收紀錄。\n5. 先止血再根治，最後補監控。'],
+['訂單、付款、庫存在不同服務，如何保持一致？','1. 先說明不建議用跨服務的強一致交易。\n2. 用 Saga：每一步有對應的補償動作，例如付款失敗就釋放庫存。\n3. 用交易發件匣（outbox）確保資料庫更新和訊息送出一致。\n4. 消費者要冪等。\n5. 一定要有對帳機制，抓出漏網的異常。'],
+['你為什麼想離開現在的公司？','1. 講你要追求什麼，不要抱怨。\n2. 連結到這家公司，例如「想處理更大流量的系統」。\n3. 不說前公司或主管的壞話。\n4. 控制在一分鐘內。\n範例：「目前的系統已經穩定，我希望接觸更高併發的情境，貴公司的訂單系統正好是我想挑戰的。」'],
+['你和同事意見不同時怎麼處理？','1. 舉一個真實例子。\n2. 先講你如何理解對方的考量。\n3. 用資料解決，例如各做小實驗或壓測。\n4. 說結果，以及做決定後你如何全力支持。\n重點是展現你對事不對人。'],
+['說明一次你造成的線上問題','1. 誠實講，不要說「沒有」。\n2. 發生什麼、影響多大。\n3. 你如何止血。\n4. 根本原因是什麼。\n5. 之後加了什麼機制避免再發生，例如測試、監控、檢查表。\n面試官想看的是你會不會學到教訓。'],
+['如何設計一個排行榜？','1. 問清楚：多久更新、要不要自己的名次、有幾個榜。\n2. 用 Redis 有序集合，更新和取前 N 名都是 O(log n) 等級。\n3. 同分處理：把時間編進分數，先達成的排前面。\n4. 定期寫回資料庫，避免遺失。\n5. 每日榜、每週榜用不同的鍵並設定過期。'],
+['如何把一個沒有測試的舊系統改好？','1. 不要重寫。先替最重要的流程寫 API 層測試。\n2. 每次改動的地方補測試，慢慢擴大。\n3. 找出最常改又最常出錯的檔案優先整理。\n4. 小步上線，隨時能退版。\n5. 用事故數、上線時間等數字讓主管看到價值。'],
+['期望薪資是多少？','1. 先查行情，準備一個範圍。\n2. 可以先反問：「想了解這個職位的預算範圍？」\n3. 給數字時附理由：「依我的經驗和職責，希望落在 X 到 Y。」\n4. 用年薪談，並確認獎金是保證還是浮動。\n5. 不要說「都可以」。'],
+['如何做 API 的限流？','1. 目的：保護系統，也避免單一使用者用光資源。\n2. 演算法：固定視窗簡單但有邊界突刺；滑動視窗較平均；權杖桶允許短暫突發。\n3. 多台伺服器要用 Redis 加 Lua 保證原子性。\n4. 回 429，並告訴對方多久後再試。\n5. 依使用者、IP、API 設定不同額度。'],
+['你有什麼問題想問我們？','一定要問，挑 2 到 3 題：\n・這個職位前三個月最希望我解決什麼？\n・團隊怎麼做 code review 和上線？\n・目前系統最大的技術挑戰是什麼？\n・多久上線一次？出問題時怎麼處理？\n不要第一輪就只問福利。']
+];
+const cats=[...new Set(Q.map(x=>x.c))];
+App({id:'javaquiz',name:'Java 後端面試刷題包',color:'#1d4ed8',sub:'九大主題選擇題加問答題，答錯自動記住，只練你還不會的。',full:'72 題選擇題、12 題問答題回答架構、弱點分析、模擬考',
+tabs:[{t:'刷題',kind:'custom',init(m,S,save,{TRIAL}){S.x.r??={};let mode='all',cat='',list=[],i=0;const key=x=>Q.indexOf(x);const bar=document.createElement('div');bar.className='box';bar.style.maxWidth='820px';m.append(bar);
+const start=()=>{let a=Q.filter(x=>!cat||x.c===cat);if(mode==='wrong')a=a.filter(x=>S.x.r[x.q]?.l===0);if(mode==='new')a=a.filter(x=>!S.x.r[x.q]);list=K.shuffle(a);i=0;draw()};
+const draw=()=>{const done=Object.keys(S.x.r).length,ok=Object.values(S.x.r).filter(x=>x.l).length;bar.innerHTML=`<div class="bar"><select aria-label="主題" id="c" style="width:auto"><option value="">全部主題</option>${cats.map(x=>`<option${x===cat?' selected':''}>${x}</option>`).join('')}</select><select aria-label="範圍" id="d" style="width:auto"><option value="all">全部題目</option><option value="new"${mode==='new'?' selected':''}>還沒做過</option><option value="wrong"${mode==='wrong'?' selected':''}>上次答錯</option></select><span class="hint">共 ${Q.length} 題，做過 ${done} 題，目前答對 ${ok} 題</span></div><div class="qq"></div>`;bar.querySelector('#c').onchange=e=>{cat=e.target.value;start()};bar.querySelector('#d').onchange=e=>{mode=e.target.value;start()};const z=bar.querySelector('.qq');if(i>=list.length){z.innerHTML=`<p>${list.length?'這一輪做完了。':'這個範圍沒有題目。'}</p><button class="btn">再來一輪</button>`;z.querySelector('button').onclick=()=>{if(!list.length)mode='all';start()};return}const x=list[i],o=K.shuffle(x.o.map((t,k)=>({t,k})));z.innerHTML=`<div class="prog"><i style="width:${i/list.length*100}%"></i></div><p class="hint">${x.c}　${i+1} / ${list.length}</p><h2 style="line-height:1.5">${K.esc(x.q)}</h2>${o.map((y,j)=>`<button class="opt" data-k="${y.k}">${'ABCD'[j]}. ${K.esc(y.t)}</button>`).join('')}<div class="ex"></div>`;z.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=b.dataset.k==='0';z.querySelectorAll('.opt').forEach(e=>{e.disabled=true;if(e.dataset.k==='0')e.classList.add('ok')});if(!g)b.classList.add('no');const r=S.x.r[x.q]??={n:0,w:0};r.n++;if(!g)r.w++;r.l=g?1:0;save();z.querySelector('.ex').innerHTML=K.note((g?'答對了。':'答錯了。')+x.e,g?'ok':'bad')+'<button class="btn">下一題</button>';const nx=z.querySelector('.ex button');nx.onclick=()=>{i++;draw()};nx.focus()})};start()}},
+{t:'問答題',kind:'custom',init(m){m.innerHTML=`<div class="box" style="max-width:820px"><h2>先自己說一遍，再看回答架構</h2>${O.map(([a,b],i)=>`<details style="border-top:1px solid var(--line);padding:12px 0"><summary style="cursor:pointer;font-weight:600">${i+1}. ${K.esc(a)}</summary><pre class="out" style="margin-top:10px">${K.esc(b)}</pre></details>`).join('')}</div>`}},
+{t:'模擬考',kind:'custom',init(m,S,save){let a=[],s={},iv,t0;const home=()=>{clearInterval(iv);m.innerHTML=`<div class="box" style="max-width:820px"><h2>模擬考</h2><p>隨機 20 題，限時 20 分鐘，交卷後才看答案。</p><button class="btn">開始</button><div class="h"></div></div>`;m.querySelector('button').onclick=go;const h=(S.x.ex||[]).slice(-8).reverse();if(h.length)m.querySelector('.h').innerHTML='<h3>最近成績</h3>'+K.table(['日期','分數','用時'],h.map(x=>[x.d,x.s+' 分',x.t]),{num:[1,2]})};const go=()=>{a=[];cats.forEach(c=>a.push(...K.shuffle(Q.filter(q=>q.c===c)).slice(0,3)));a=K.shuffle(a).slice(0,20).map(x=>({x,o:K.shuffle([0,1,2,3])}));s={};t0=Date.now();m.innerHTML=`<div class="box" style="max-width:820px"><p style="position:sticky;top:0;background:#fff;padding:8px 0;margin:0"><b class="t"></b></p>${a.map((q,i)=>`<fieldset style="border:0;border-top:1px solid var(--line);padding:14px 0;margin:0"><legend style="font-weight:600">${i+1}. ${K.esc(q.x.q)}</legend>${q.o.map((k,j)=>`<label style="display:flex;gap:9px;padding:5px 0"><input type="radio" style="width:auto" name="q${i}" value="${k}">${K.esc(q.x.o[k])}</label>`).join('')}<div class="e"></div></fieldset>`).join('')}<button class="btn">交卷</button></div>`;const end=()=>{clearInterval(iv);let ok=0;a.forEach((q,i)=>{const v=m.querySelector(`[name=q${i}]:checked`)?.value,g=v==='0';if(g)ok++;const r=S.x.r[q.x.q]??={n:0,w:0};r.n++;if(!g)r.w++;r.l=g?1:0;m.querySelectorAll('fieldset .e')[i].innerHTML=K.note((g?'答對。':`${v===undefined?'沒有作答':'答錯'}。正確答案：${q.x.o[0]}。`)+q.x.e,g?'ok':'bad')});m.querySelectorAll('input').forEach(e=>e.disabled=true);const u=Math.min(1200,Math.floor((Date.now()-t0)/1000));(S.x.ex??=[]).push({d:K.today(),s:ok*5,t:`${Math.floor(u/60)} 分 ${u%60} 秒`});save();const b=m.querySelector('.box>button');b.textContent='回到模擬考首頁';b.onclick=home;m.querySelector('.t').textContent=`${ok*5} 分（答對 ${ok} / 20）`;scrollTo(0,0)};m.querySelector('.box>button').onclick=()=>{if(confirm('確定交卷？'))end()};const tick=()=>{if(!m.querySelector('.t'))return clearInterval(iv);const r=1200-Math.floor((Date.now()-t0)/1000);if(r<=0)return end();m.querySelector('.t').textContent=`剩下 ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`};iv=setInterval(tick,1000);tick()};home()}},
+{t:'弱點分析',kind:'custom',init(m,S){const R=S.x.r||{},rows=cats.map(c=>{const a=Q.filter(q=>q.c===c),d=a.filter(q=>R[q.q]),ok=d.filter(q=>R[q.q].l);return{c,n:a.length,d:d.length,ok:ok.length,p:d.length?ok.length/d.length:NaN}}),w=rows.filter(r=>r.d).sort((a,b)=>a.p-b.p)[0],hard=Q.filter(q=>R[q.q]?.w>0).sort((a,b)=>R[b.q].w-R[a.q].w).slice(0,15);m.innerHTML=`<div class="box"><h2>各主題掌握程度</h2>${w?K.note(`最需要加強：${w.c}（答對率 ${K.pct(w.p,0)}）`,'warn'):K.note('先去刷幾題，這裡就會有分析。')}${K.table(['主題','題數','做過','目前答對','答對率'],rows.map(r=>[r.c,r.n,r.d,r.ok,r.d?K.pct(r.p,0):'—']),{num:[1,2,3,4]})}${hard.length?'<h3>最常答錯的題目</h3>'+K.table(['題目','錯幾次','重點'],hard.map(q=>[q.q,R[q.q].w,q.e]),{num:[1]}):''}</div>`}}
+],help:['每天 10 到 15 題，兩週可以刷完一輪。','第二輪選「上次答錯」，只練不會的。','問答題請真的開口說，錄音聽一次效果最好。','面試前一天做一次模擬考。'],src:['內容以 Java 8 到 21、Spring Boot 與常見關聯式資料庫為主。','題目為自行編寫，不是任何公司的考古題。']});
+})();
+
+</script>
+</body>
+</html>

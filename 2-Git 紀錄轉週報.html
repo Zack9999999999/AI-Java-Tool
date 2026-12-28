@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git 紀錄轉週報</title>
+<style>
+:root{--ink:#1d2430;--mut:#5d6675;--line:#dfe3ea;--bg:#f4f5f8;--card:#fff;--ac:#2456c4;--ac2:color-mix(in srgb,var(--ac) 9%,#fff);--ok:#1b7a4b;--bad:#b3352b;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+[hidden]{display:none!important}
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:18px 22px 0}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:25px;line-height:1.3;margin:0}
+.sub{color:var(--mut);margin:4px 0 14px;max-width:46em}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ac)}
+.tabs button:hover{color:var(--ink)}
+main{padding:20px 22px 60px}
+.grid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+.box h2{font-size:18px;margin:0 0 12px}
+.box h3{font-size:16px;margin:16px 0 8px}
+label.f{display:block;margin-bottom:12px;font-size:15px}
+label.f>span{display:block;font-weight:600;margin-bottom:3px}
+label.f small,.hint{color:var(--mut);font-size:13.5px;display:block;margin-top:3px;line-height:1.5}
+.iu{display:flex;align-items:center;gap:8px}.iu em{font-style:normal;color:var(--mut);white-space:nowrap;font-size:14px}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid #c3cad6;border-radius:7px;background:#fff;color:inherit;min-width:0}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);flex:none}
+input[type=color]{padding:2px;height:38px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 45%,#fff);outline-offset:1px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:7px;padding:8px 15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.s{background:#fff;color:var(--ac)}.btn.d{background:#fff;color:var(--bad);border-color:#dcb6b2}
+.btn.x{padding:4px 9px;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--ac2);border-radius:9px;padding:12px 14px}
+.kpi b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.ok b{color:var(--ok)}.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}
+.tw{overflow-x:auto;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+th{font-size:14px;color:var(--mut);white-space:nowrap;background:#fafbfc}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input,td select{padding:6px 7px;min-width:92px}td input[type=checkbox]{min-width:0}
+td textarea{min-height:38px;min-width:170px;padding:6px 7px}
+tr.hl td{background:#e9f6ee}tr.al td{background:#fdf0ee}tr.wa td{background:#fff7e3}
+.note{border-radius:8px;padding:10px 13px;margin:0 0 10px;background:var(--ac2)}
+.note.warn{background:#fff5dc}.note.bad{background:#fdeceb}.note.ok{background:#e6f5ec}
+pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:13px;font:inherit;margin:0 0 10px;overflow-wrap:anywhere}
+pre.code{font:14px/1.6 ui-monospace,Consolas,Menlo,monospace}
+.lock{text-align:center;padding:36px 18px}.lock ul{display:inline-block;text-align:left;margin:8px 0 16px}
+.trial{position:sticky;bottom:0;background:#1d2430;color:#fff;padding:10px 22px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px}
+.trial .btn{padding:6px 14px}
+.empty{color:var(--mut);padding:14px 0}
+.prog{height:9px;background:#e6e9ef;border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac)}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1d2430;color:#fff;padding:9px 18px;border-radius:8px;z-index:99}
+footer{color:var(--mut);font-size:14px;margin-top:8px}
+.paper{background:#fff;padding:26px;border:1px solid var(--line);border-radius:6px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.top{padding:14px 14px 0}main{padding:14px 14px 60px}h1{font-size:21px}}
+@media print{body{background:#fff}.top .tabs,.bar,.trial,.noprint,footer,.btn{display:none!important}.grid{display:block}.grid>.box:first-child.inp{display:none}.box{border:0;padding:0}.top{border:0}main{padding:0}.paper{border:0;padding:0}}
+code{overflow-wrap:anywhere;background:#f1f3f7;border-radius:4px;padding:1px 4px}
+.box{min-width:0;overflow-wrap:anywhere}td,th{overflow-wrap:normal}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid #c3cad6;border-radius:8px;padding:11px 14px;margin:0 0 9px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac);background:var(--ac2)}
+.opt.ok{background:#e6f5ec;border-color:#1b7a4b}.opt.no{background:#fdeceb;border-color:#b3352b}
+.box>.btn.noprint{margin-top:14px}
+td[data-c]{white-space:nowrap}
+@page{margin:14mm}@media print{body:has(.paper) .top,body:has(.paper) h2:empty{display:none!important}}
+td.w,td.n{white-space:nowrap}
+</style>
+</head>
+<body>
+<script>
+const K={
+ esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+ n:v=>{const x=parseFloat(String(v??'').replace(/,/g,''));return isFinite(x)?x:0},
+ i:v=>Math.round(v+Number.EPSILON*Math.sign(v)),
+ $:v=>isFinite(v)?(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'):'—',
+ num:(v,d=0)=>isFinite(v)?Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—',
+ pct:(v,d=1)=>isFinite(v)?(v*100).toFixed(d)+'%':'—',
+ sum:(a,f)=>a.reduce((t,r)=>t+K.n(typeof f==='function'?f(r):r[f]),0),
+ today:()=>{const d=new Date();return K.ymd(d)},
+ ymd:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+ d:s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null},
+ add:(s,n)=>{const d=K.d(s);if(!d)return'';d.setDate(d.getDate()+n);return K.ymd(d)},
+ diff:(a,b)=>{const x=K.d(a),y=K.d(b);return x&&y?Math.round((y-x)/864e5):NaN},
+ wd:s=>{const d=K.d(s);return d?'日一二三四五六'[d.getDay()]:''},
+ min:t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t||'');return m?+m[1]*60+ +m[2]:NaN},
+ hm:m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0'),
+ shuffle:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=K.rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},
+ rnd:n=>{const u=new Uint32Array(1),L=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=L);return u[0]%n},
+ lines:s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
+ group:(a,f)=>{const m=new Map;for(const r of a){const k=f(r);m.has(k)?m.get(k).push(r):m.set(k,[r])}return m},
+ table:(h,rows,o={})=>'<div class="tw"><table><thead><tr>'+h.map((x,i)=>`<th${(o.num||[]).includes(i)?' class="n"':''}>${K.esc(x)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>`<tr${r.cls?` class="${r.cls}"`:''}>`+(r.c||r).map((x,i)=>`<td${(o.num||[]).includes(i)?' class="n"':typeof x==='string'&&x.length<8?' class="w"':''}>${x&&x.html!==undefined?x.html:K.esc(x)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>',
+ cards:a=>'<div class="cards">'+a.map(([l,v,c])=>`<div class="kpi ${c||''}"><span>${K.esc(l)}</span><b>${K.esc(v)}</b></div>`).join('')+'</div>',
+ note:(t,c='')=>`<div class="note ${c}">${K.esc(t)}</div>`,
+ toast:t=>{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1900)},
+ copy:async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}K.toast('已複製')},
+ save:(name,text,type='text/plain')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
+ csv:(h,rows)=>'\ufeff'+[h,...rows].map(r=>r.map(x=>{let s=String(x??'');if(/^[=+\-@\t]/.test(s)&&isNaN(s.replace(/,/g,'')))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n'),
+ parse:s=>{const out=[];let row=[],c='',q=false;const sep=s.includes('\t')?'\t':',';for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch===sep){row.push(c);c=''}else if(ch==='\n'){row.push(c.replace(/\r$/,''));out.push(row);row=[];c=''}else c+=ch}row.push(c.replace(/\r$/,''));out.push(row);return out.filter(r=>r.some(x=>x.trim()!==''))}
+};
+// 資料同時存兩份（localStorage 與 IndexedDB），開啟時用比較新的那一份。
+// 直接用瀏覽器開檔案時，localStorage 偶爾會丟失最後的修改，所以不能只靠它。
+const Store=key=>{
+ let db=null,busy=false,next=null,warned=false;
+ const open=new Promise((ok,no)=>{const q=indexedDB.open(key,1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=no;q.onblocked=no}).then(d=>db=d).catch(()=>null);
+ const flush=()=>{if(busy||next===null||!db)return;busy=true;const s=next;next=null;const end=()=>{busy=false;flush()};try{const t=db.transaction('s','readwrite');t.objectStore('s').put(s,'d');t.oncomplete=end;t.onerror=t.onabort=end}catch{busy=false}};
+ return{
+  save(o){const s=JSON.stringify(o);let ok=true;try{localStorage.setItem(key,s)}catch{ok=false}next=s;flush();if(!ok&&!db&&!warned){warned=true;K.toast('瀏覽器無法儲存，請記得匯出或下載備份')}},
+  async load(){let a=null,b=null;try{a=JSON.parse(localStorage.getItem(key))}catch{}
+   const wait=new Promise(r=>setTimeout(r,1500));
+   try{const d=await Promise.race([open,wait]);if(d)b=JSON.parse(await Promise.race([new Promise((ok,no)=>{const q=d.transaction('s').objectStore('s').get('d');q.onsuccess=()=>ok(q.result||null);q.onerror=no}),wait])||null)}catch{}
+   const good=o=>o&&typeof o==='object'&&o.v;return good(a)&&good(b)?((b.ts||0)>=(a.ts||0)?b:a):good(b)?b:good(a)?a:null}}};
+async function App(P){
+ const TRIAL=false,BUY="",MAX=P.max||5,KEY='tool-'+P.id+(TRIAL?'-t':'');
+ let S={v:{},l:{},x:{}},cur=0;
+ const store=Store(KEY),old=await store.load();if(old)S=Object.assign(S,old);
+ const save=()=>{S.ts=Date.now();store.save(S)};
+ const dv=f=>typeof f.d==='function'?f.d():f.d;
+ const seed=()=>P.tabs.forEach(t=>{(t.f||[]).forEach(f=>{const g=S.v[t.k||t.t]??={};if(!(f.k in g))g[f.k]=dv(f)??(f.t==='check'?false:'')});if(t.kind==='list'&&!S.l[t.key])S.l[t.key]=(t.demo?t.demo():[]).slice(0,TRIAL?(t.max||MAX):999)});seed();
+ const swap=o=>{for(const k of['v','l','x'])S[k]=o&&o[k]&&typeof o[k]==='object'?o[k]:{};for(const k in S.l)if(!Array.isArray(S.l[k]))delete S.l[k];seed();save();go(0)};
+ S.val=k=>S.v[k]||{};
+ const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d};
+ const field=(f,v,on)=>{const w=document.createElement('label');w.className='f';
+  const id='i'+Math.random().toString(36).slice(2);let c;
+  if(f.t==='sel'){c=document.createElement('select');for(const o of f.o){const [a,b]=Array.isArray(o)?o:[o,o];c.add(new Option(b,a))}c.value=v}
+  else if(f.t==='area'){c=document.createElement('textarea');c.value=v??'';if(f.h2)c.style.minHeight=f.h2+'px'}
+  else{c=document.createElement('input');c.type={num:'number',date:'date',time:'time',check:'checkbox',color:'color'}[f.t]||'text';if(f.t==='num'){c.step='any';c.inputMode='decimal'}if(f.t==='check')c.checked=!!v;else c.value=v??''}
+  if(f.ph)c.placeholder=f.ph;c.id=id;c.dataset.k=f.k;
+  c.addEventListener(f.t==='sel'||f.t==='check'?'change':'input',()=>on(f.t==='check'?c.checked:c.value));
+  const s=document.createElement('span');s.textContent=f.l;
+  if(f.t==='check'){const b=document.createElement('div');b.className='iu';b.append(c,s);w.append(b)}
+  else{w.append(s);if(f.u){const b=document.createElement('div');b.className='iu';const e=document.createElement('em');e.textContent=f.u;b.append(c,e);w.append(b)}else w.append(c)}
+  if(f.h){const m=document.createElement('small');m.textContent=f.h;w.append(m)}return w};
+ const show=(box,r)=>{let h='';if(!r)r={};
+  (r.notes||[]).forEach(n=>h+=Array.isArray(n)?K.note(n[0],n[1]):K.note(n));
+  if(r.cards)h+=K.cards(r.cards);if(r.html)h+=r.html;
+  (r.tables||[]).forEach(t=>h+=(t.title?`<h3>${K.esc(t.title)}</h3>`:'')+K.table(t.h,t.r,t));
+  box.innerHTML=h;
+  (r.texts||[]).forEach(t=>{const d=el(`<h3>${K.esc(t.title||'可複製文字')}</h3><pre class="out ${t.code?'code':''}"></pre>`);d.querySelector('pre').textContent=t.text;const b=document.createElement('button');b.className='btn s x';b.textContent='複製';b.onclick=()=>K.copy(t.text);d.append(b);
+   if(t.file&&!TRIAL){const b2=document.createElement('button');b2.className='btn s x';b2.style.marginLeft='8px';b2.textContent='下載檔案';b2.onclick=()=>K.save(t.file,t.text);d.append(b2)}box.append(d)});
+  if(r.after)r.after(box);};
+ const V={
+  calc(t,m){const g=S.v[t.k||t.t],a=el('');a.className='box inp';const h=document.createElement('h2');h.textContent=t.ft||'填入資料';a.append(h);
+   const b=document.createElement('div');b.className='box';b.innerHTML=`<h2>${K.esc(t.rt||'結果')}</h2><div class="res"></div>`;
+   const run=()=>{save();try{show(b.querySelector('.res'),t.run(g,S))}catch(e){console.error(e);b.querySelector('.res').innerHTML=K.note('資料還不完整，請檢查左邊的欄位。','warn')}};
+   t.f.forEach(f=>a.append(field(f,g[f.k],v=>{g[f.k]=v;run()})));
+   const w=document.createElement('div');w.className='grid';w.append(a,b);m.append(w);
+   if(t.print!==false){const p=document.createElement('button');p.className='btn s noprint';p.textContent='列印或存成 PDF';p.onclick=()=>window.print();b.append(p)}run()},
+  list(t,m){const MAXR=t.max||MAX,L=S.l[t.key],b=document.createElement('div');b.className='box';b.innerHTML=`<h2>${K.esc(t.title||t.t)}</h2>${t.hint?`<p class="hint">${K.esc(t.hint)}</p>`:''}<div class="sum"></div><div class="bar"></div><div class="lst"></div><div class="act"></div>`;m.append(b);
+   const bar=b.querySelector('.bar'),lst=b.querySelector('.lst'),sum=b.querySelector('.sum'),act=b.querySelector('.act');let q='';
+   const btn=(x,c,f)=>{const e=document.createElement('button');e.className='btn '+c;e.textContent=x;e.onclick=f;bar.append(e);return e};
+   const calc=()=>{save();try{show(sum,t.sum?t.sum(L,S):null)}catch(e){console.error(e)}
+    lst.querySelectorAll('[data-c]').forEach(td=>{const [ri,ck]=td.dataset.c.split('|');const c=t.cols.find(c=>c.k===ck);td.textContent=fmt(c,c.f(L[ri],L,S))});
+    lst.querySelectorAll('tr[data-i]').forEach(tr=>tr.className=t.cls?t.cls(L[tr.dataset.i],S)||'':'')};
+   const fmt=(c,v)=>c.fmt==='$'?K.$(v):c.fmt==='%'?K.pct(v):typeof v==='number'?K.num(v,c.dp||0):v??'';
+   const blank=()=>{const r={};t.cols.forEach(c=>{if(c.t!=='calc')r[c.k]=dv(c)??(c.t==='check'?false:'')});return r};
+   const addRow=r=>{if(TRIAL&&L.length>=MAXR){K.toast(`試用版最多 ${MAXR} 筆`);return false}L.push(r);return true};
+   btn(t.add||'新增一筆','',()=>{if(addRow(blank())){draw();lst.querySelector('tr:last-child input,tr:last-child select')?.focus()}});
+   if(!TRIAL){btn('匯出 Excel 用 CSV','s',()=>K.save(P.name+'-'+t.t+'.csv',K.csv(t.cols.map(c=>c.l),L.map(r=>t.cols.map(c=>c.t==='calc'?(v=>typeof v==='number'?Math.round(v*100)/100:v)(c.f(r,L,S)):c.t==='check'?(r[c.k]?'是':'否'):c.t==='sel'?(o=>Array.isArray(o)?o[1]:r[c.k])(c.o.find(o=>Array.isArray(o)&&o[0]===r[c.k])):r[c.k]))),'text/csv'));
+    btn('從 Excel 貼上','s',()=>{const s=prompt('在 Excel 選取資料複製後貼到這裡。欄位順序：'+t.cols.filter(c=>c.t!=='calc').map(c=>c.l).join('、'));if(!s)return;const cs=t.cols.filter(c=>c.t!=='calc');K.parse(s).forEach(r=>{const o=blank();cs.forEach((c,i)=>{if(r[i]!==undefined)o[c.k]=c.t==='check'?/^(是|1|true|v|✓|y)/i.test(r[i].trim()):c.t==='date'?r[i].trim().replace(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2}).*/,(m,y,a,b)=>y+'-'+a.padStart(2,'0')+'-'+b.padStart(2,'0')):r[i].trim()});L.push(o)});draw()})}
+   btn('清空','d',()=>{if(confirm('確定清空這一頁的全部資料？')){L.length=0;draw()}});
+   if(t.search!==false){const i=document.createElement('input');i.placeholder='搜尋';i.setAttribute('aria-label','搜尋');i.style.width='150px';i.oninput=()=>{q=i.value.trim();draw()};bar.append(i)}
+   const draw=()=>{if(!L.length){lst.innerHTML='<p class="empty">還沒有資料，按「新增一筆」開始。</p>';calc();return}
+    lst.innerHTML='<div class="tw"><table><thead><tr>'+t.cols.map(c=>`<th${c.t==='calc'&&c.fmt?' class="n"':''}>${K.esc(c.l)}</th>`).join('')+'<th></th></tr></thead><tbody></tbody></table></div>';const tb=lst.querySelector('tbody');
+    L.forEach((r,i)=>{if(q&&!t.cols.some(c=>String(r[c.k]??'').includes(q)))return;const tr=document.createElement('tr');tr.dataset.i=i;
+     t.cols.forEach(c=>{const td=document.createElement('td');if(c.t==='calc'){td.dataset.c=i+'|'+c.k;if(c.fmt)td.className='n'}else{const w=field({...c,l:'',h:''},r[c.k],v=>{r[c.k]=v;calc()}).querySelector('input,select,textarea');w.setAttribute('aria-label',c.l);if(c.w)w.style.minWidth=c.w+'px';td.append(w)}tr.append(td)});
+     const td=document.createElement('td');td.style.whiteSpace='nowrap';(t.row||[]).forEach(a=>{const e=document.createElement('button');e.className='btn s x';e.style.marginRight='5px';e.textContent=a.l;e.onclick=()=>{const x=a.f(r,L,S);if(typeof x==='string')K.copy(x);else draw()};td.append(e)});
+     const x=document.createElement('button');x.className='btn d x';x.textContent='刪除';x.onclick=()=>{L.splice(i,1);draw()};td.append(x);tr.append(td);tb.append(tr)});calc()};
+   if(t.act)t.act.forEach(a=>{const e=document.createElement('button');e.className='btn s';e.style.margin='0 8px 8px 0';e.textContent=a.l;e.onclick=()=>{const x=a.f(L,S);if(typeof x==='string')K.copy(x);else draw()};act.append(e)});
+   draw()},
+  custom(t,m){t.init(m,S,save,{TRIAL,MAX,K,show,field})},
+  lock(t,m){m.append(el(`<div class="box lock"><h2>「${K.esc(t.t)}」是完整版功能</h2><ul>${(t.has||[]).map(x=>`<li>${K.esc(x)}</li>`).join('')}</ul><br>${BUY?`<a class="btn" href="${K.esc(BUY)}" target="_blank" rel="noopener">看完整版</a>`:''}</div>`))}
+ };
+ document.title=P.name;document.documentElement.style.setProperty('--ac',P.color||'#2456c4');
+ document.body.innerHTML=`<div class="top"><div class="wrap"><h1>${K.esc(P.name)}${TRIAL?'（試用版）':''}</h1><p class="sub">${K.esc(P.sub)}</p><div class="tabs" role="tablist"></div></div></div><main><div class="wrap"><div id="m"></div><footer class="noprint"></footer></div></main>`+(TRIAL?`<div class="trial"><span>完整版：${K.esc(P.full)}</span>${BUY?`<a class="btn" href="${K.esc(BUY)}" target="_blank" rel="noopener">看完整版</a>`:''}</div>`:'');
+ const tabs=document.querySelector('.tabs'),m=document.getElementById('m'),all=[...P.tabs,{t:'使用說明',kind:'help'}];
+ const go=i=>{cur=i;[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));m.innerHTML='';const t=all[i];if(t.kind==='help')help();else V[t.kind](t,m)};
+ const help=()=>{m.append(el(`<div class="box"><h2>怎麼用</h2><ol>${P.help.map(x=>`<li>${K.esc(x)}</li>`).join('')}</ol><h3>資料放在哪</h3><p>資料只存在這台裝置的瀏覽器裡，不會上傳。清除瀏覽器資料或換電腦前，請先下載備份。</p>${P.src?`<h3>計算依據</h3><ul>${P.src.map(x=>`<li>${K.esc(x)}</li>`).join('')}</ul>`:''}<div class="bar" style="margin-top:14px"></div></div>`));const b=m.querySelector('.bar');
+  if(!TRIAL){const a=document.createElement('button');a.className='btn';a.textContent='下載備份';a.onclick=()=>K.save(P.name+'-備份-'+K.today()+'.json',JSON.stringify({id:P.id,v:S.v,l:S.l,x:S.x}),'application/json');
+   const c=document.createElement('button');c.className='btn s';c.textContent='還原備份';c.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{const o=JSON.parse(await f.files[0].text());if(o.id!==P.id)throw 0;swap(o);K.toast('已還原備份')}catch{K.toast('這不是這個工具的備份檔')}};f.click()};b.append(a,c)}
+  const r=document.createElement('button');r.className='btn d';r.textContent='全部重設';r.onclick=()=>{if(confirm('確定清除所有資料，回到剛打開的樣子？')){swap(null);K.toast('已重設')}};b.append(r)};
+ all.forEach((t,i)=>{const b=document.createElement('button');b.setAttribute('role','tab');b.textContent=(t.kind==='lock'?'🔒 ':'')+t.t;b.onclick=()=>go(i);tabs.append(b)});go(0);
+ window.__app={P,S,go,all};
+}
+
+const LOCK=(t,has)=>({t,kind:"lock",has});
+(()=>{
+const TY={feat:'新功能',fix:'問題修正',perf:'效能改善',refactor:'程式整理',test:'測試',docs:'文件',build:'建置與部署',ci:'建置與部署',chore:'維護',style:'程式整理',revert:'還原'};
+const guess=s=>/fix|bug|修正|修復|錯誤|hotfix/i.test(s)?'fix':/add|新增|feat|implement|support|支援/i.test(s)?'feat':/refactor|重構|整理|cleanup/i.test(s)?'refactor':/test|測試/i.test(s)?'test':/doc|readme|文件/i.test(s)?'docs':/perf|optimi|效能|加速/i.test(s)?'perf':/deploy|docker|ci|build|部署/i.test(s)?'build':'chore';
+const parse=(t,v)=>K.lines(t).map(l=>{const p=l.split('|');let d='',a='',s=l;if(p.length>=3&&/^\d{4}-\d\d-\d\d/.test(p[0])){d=p[0].slice(0,10);a=p[1].trim();s=p.slice(2).join('|').trim()}else if(p.length===2&&/^\d{4}-/.test(p[0])){d=p[0].slice(0,10);s=p[1].trim()}else s=l.replace(/^[*\-]?\s*[0-9a-f]{7,40}\s+/,'');if(/^Merge (branch|pull|remote)/i.test(s))return null;const m=/^(\w+)(?:\(([^)]+)\))?!?:\s*(.+)$/.exec(s);let ty=m&&TY[m[1].toLowerCase()]?m[1].toLowerCase():guess(s),sc=m&&TY[m[1].toLowerCase()]?m[2]||'':'',tx=m&&TY[m[1].toLowerCase()]?m[3]:s;const tk=[...tx.matchAll(/\b[A-Z][A-Z0-9]+-\d+\b|#\d+/g)].map(x=>x[0]);return{d,a,ty,sc,tx,tk}}).filter(Boolean).filter(r=>(!v.who||!r.a||r.a.includes(v.who))&&(!v.from||!r.d||r.d>=v.from)&&(!v.to||!r.d||r.d<=v.to));
+const demo=()=>{const d=x=>K.add(K.today(),-x);return`${d(1)}|小明|feat(order): 新增訂單匯出 Excel OMS-231
+${d(1)}|小明|fix(order): 修正退款金額四捨五入錯誤 OMS-240
+${d(2)}|小明|perf(product): 商品列表查詢加上索引
+${d(2)}|小明|Merge branch 'develop'
+${d(3)}|小明|refactor(auth): 抽出登入驗證共用邏輯
+${d(3)}|小明|test(order): 補退款流程測試
+${d(4)}|小明|fix wrong timezone in report`};
+App({id:'gitweek',name:'Git 紀錄轉週報',color:'#111827',sub:'貼上 git log，自動分類成主管看得懂的週報。資料不會離開你的電腦。',full:'三種週報格式、版本更新說明、專案分布統計、下載 Markdown',
+tabs:[{t:'轉成週報',kind:'calc',k:'a',ft:'貼上紀錄',f:[{k:'log',l:'git log 內容',t:'area',h2:230,d:demo,h:'取得方式在「使用說明」，直接貼 git log --oneline 也可以。'},{k:'who',l:'只看這位作者（可空白）',d:''},{k:'from',l:'從',t:'date',d:()=>K.add(K.today(),-7)},{k:'to',l:'到',t:'date',d:K.today}],run(v){const a=parse(v.log,v),g=K.group(a,r=>TY[r.ty]);return{cards:[['有效紀錄',a.length+' 筆'],['新功能',a.filter(r=>r.ty==='feat').length],['修正問題',a.filter(r=>r.ty==='fix').length]],notes:a.length?[]:[['沒有符合條件的紀錄，請檢查日期區間和作者。','warn']],texts:[{title:'本週完成事項',text:`本週完成（${v.from||'—'} 到 ${v.to||'—'}）\n`+[...g].map(([k,b])=>`\n【${k}】\n`+b.map(r=>`・${r.tx}`).join('\n')).join('\n')}]}}},
+{t:'正式週報',kind:'calc',k:'b',f:[{k:'n',l:'姓名',d:'王小明'},{k:'fmt',l:'格式',t:'sel',d:'boss',o:[['boss','給主管：先講成果'],['md','Markdown'],['stand','每日站會用']]},{k:'next',l:'下週計畫（一行一項）',t:'area',d:'完成訂單匯出的權限控管\n開始串接新的物流商'},{k:'risk',l:'需要協助或風險（可空白）',t:'area',d:'物流商測試帳號還沒拿到'}],run(v,S){const s=S.val('a'),a=parse(s.log,s),g=K.group(a,r=>TY[r.ty]),li=(t,p)=>K.lines(t).map(x=>p+x).join('\n');let t;if(v.fmt==='boss'){const key=a.filter(r=>['feat','fix','perf'].includes(r.ty));t=`${v.n} 週報（${s.from} 到 ${s.to}）\n\n一、本週成果\n`+key.map((r,i)=>`${i+1}. ${r.tx}`).join('\n')+(a.length>key.length?`\n另外完成 ${a.length-key.length} 項內部整理、測試與文件工作。`:'')+`\n\n二、下週計畫\n${li(v.next,'・')||'・無'}\n\n三、需要協助\n${li(v.risk,'・')||'・無'}`}else if(v.fmt==='md')t=`# 週報 ${s.from} ~ ${s.to}\n\n**${v.n}**\n`+[...g].map(([k,b])=>`\n## ${k}\n`+b.map(r=>`- ${r.sc?`**${r.sc}** `:''}${r.tx}`).join('\n')).join('\n')+`\n\n## 下週計畫\n${li(v.next,'- ')}\n\n## 風險\n${li(v.risk,'- ')||'- 無'}\n`;else{const d=a.map(r=>r.d).sort().pop();t=`昨天：${a.filter(r=>r.d===d).map(r=>r.tx).join('、')||'無'}\n今天：${K.lines(v.next)[0]||'無'}\n卡住：${K.lines(v.risk)[0]||'無'}`}return{texts:[{title:'週報',text:t,file:v.fmt==='md'?'週報.md':'週報.txt'}]}}},
+{t:'版本更新說明',kind:'calc',k:'c',f:[{k:'ver',l:'版本號',d:'2.4.0'},{k:'who',l:'給誰看',t:'sel',d:'user',o:[['user','使用者'],['dev','工程師']]}],run(v,S){const s=S.val('a'),a=parse(s.log,{...s,who:''}),u=v.who==='user',pick=a.filter(r=>!u||['feat','fix','perf'].includes(r.ty)),g=K.group(pick,r=>u?{feat:'新增',fix:'修正',perf:'改善'}[r.ty]:TY[r.ty]);return{texts:[{title:'更新說明',text:`${v.ver}（${K.today()}）\n`+[...g].map(([k,b])=>`\n${k}\n`+b.map(r=>`・${u?r.tx.replace(/\s*(\b[A-Z][A-Z0-9]+-\d+\b|#\d+)/g,''):(r.sc?`[${r.sc}] `:'')+r.tx}`).join('\n')).join('\n'),file:'更新說明.txt'}]}}},
+{t:'工作分布',kind:'calc',k:'d',print:false,ft:'說明',f:[{k:'x',l:'備註（只給自己看）',t:'area',d:''}],run(v,S){const s=S.val('a'),a=parse(s.log,s),N=a.length||1,tb=(t,f)=>({title:t,h:['項目','筆數','比例'],num:[1,2],r:[...K.group(a,f)].sort((x,y)=>y[1].length-x[1].length).map(([k,b])=>[k||'未標示',b.length,K.pct(b.length/N,0)])});const fx=a.filter(r=>r.ty==='fix').length/N;return{tables:[tb('依類型',r=>TY[r.ty]),tb('依模組',r=>r.sc),tb('依日期',r=>r.d)],notes:fx>.5&&a.length>5?[['超過一半在修問題，可以和主管討論安排時間補測試或重構。','warn']]:[],texts:[{title:'相關單號',text:[...new Set(a.flatMap(r=>r.tk))].join(', ')||'沒有找到單號'}]}}}
+],help:['在專案資料夾執行：git log --since="7 days ago" --date=short --pretty=format:"%ad|%an|%s"','把結果貼到左邊。Merge 紀錄會自動略過。','commit 有寫 feat、fix 這類前綴時分類最準。沒寫的話，會從文字內容猜。'],src:['所有處理都在瀏覽器裡完成。貼上前仍請確認公司對程式資訊的規定。']});
+})();
+
+</script>
+</body>
+</html>
